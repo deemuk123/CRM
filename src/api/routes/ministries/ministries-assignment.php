@@ -326,7 +326,7 @@ function volunteerScopedOccurrenceIds(
 
     $query = VolunteerOccurrenceQuery::create()->filterByScheduleId($scheduleIds, Criteria::IN);
     if ($from !== null) {
-        $query->filterByOccurrenceDate($from, Criteria::GREATER_EQUAL);
+        $query->filterByNotEndedBefore($from);
     }
     if ($to !== null) {
         $query->filterByOccurrenceDate($to, Criteria::LESS_EQUAL);

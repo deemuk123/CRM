@@ -546,5 +546,39 @@ describe("Member Portal (MP6, #9867) — volunteering inside the portal", () => 
                 cy.get("#portal-volunteering-pending").should("not.be.visible");
             });
         });
+
+        describe("Member Portal — an event that lasts several days (#14877)", () => {
+            it("keeps an event lasting several days on both pages until it ends", () => {
+                const moveEvent = (startTime, endTime) => {
+                    adminApi("GET", `${VOLUNTEER_URL}/occurrences/${occurrenceId}/staffing`).then(({ body }) => {
+                        adminApi("POST", `/api/events/${body.occurrence.eventId}/time`, { startTime, endTime });
+                    });
+                };
+                const visitDashboard = () => {
+                    cy.setupAdminSession();
+                    cy.visit("/ministries/dashboard");
+                    cy.get("#volunteer-upcoming-loading").should("not.be.visible");
+                };
+
+                // The occurrence follows its event into the past once, so this group comes last.
+                moveEvent(`${isoDate(-1)} 18:00:00`, `${isoDate(1)} 14:00:00`);
+                freshMemberLogin();
+                cy.get("#portal-volunteering-next").should("be.visible").and("contain", `${PREFIX} Door`);
+                cy.visit(SCHEDULE_URL);
+                cy.contains(".volunteer-assignment-card", `${PREFIX} Door`)
+                    .find(".volunteer-decline")
+                    .should("be.visible");
+                visitDashboard();
+                cy.get("#volunteer-gaps-list").should("contain", `${PREFIX} Coffee`);
+                cy.get(`#volunteer-upcoming-table a[href$="/ministries/occurrences/${occurrenceId}"]`).should("exist");
+
+                moveEvent(`${isoDate(-1)} 10:00:00`, `${isoDate(-1)} 14:00:00`);
+                freshMemberLogin();
+                cy.visit(SCHEDULE_URL);
+                cy.get("#assignments-empty").should("be.visible");
+                visitDashboard();
+                cy.get(`#volunteer-dashboard a[href$="/ministries/occurrences/${occurrenceId}"]`).should("not.exist");
+            });
+        });
     });
 });

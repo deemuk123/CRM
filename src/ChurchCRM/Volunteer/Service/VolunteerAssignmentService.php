@@ -2157,9 +2157,9 @@ class VolunteerAssignmentService
             ->useOccurrenceQuery();
 
         if ($from !== null) {
-            $query->filterByOccurrenceDate($from->format('Y-m-d'), Criteria::GREATER_EQUAL);
+            $query->filterByNotEndedBefore($from->format('Y-m-d'));
         } elseif (!$includePast) {
-            $query->filterByOccurrenceDate(DateTimeUtils::getTodayDate(), Criteria::GREATER_EQUAL);
+            $query->filterByNotEndedBefore(DateTimeUtils::getTodayDate());
         }
         if ($to !== null) {
             $query->filterByOccurrenceDate($to->format('Y-m-d'), Criteria::LESS_EQUAL);
